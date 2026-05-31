@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .latest-result {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .balls {
+            display: flex;
+            gap: 8px;
+        }
+        .ball {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ff6b6b, #ee5a5a);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+        .info {
+            flex: 1;
+        }
+        .expect {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .details {
+            font-size: 14px;
+            color: #666;
+        }
+        .sum-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .sum-large { background: #ffeaa7; color: #d63031; }
+        .sum-small { background: #81ecec; color: #00b894; }
+        .sum-odd { background: #dfe6e9; color: #2d3436; }
+        .sum-even { background: #fab1a0; color: #e17055; }
+
+        .countdown-box {
+            text-align: center;
+            padding: 25px 20px;
+        }
+        .countdown {
+            font-size: 48px;
+            font-weight: bold;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .countdown.updating {
+            -webkit-text-fill-color: #ff6b6b;
+        }
+        .countdown-label {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .history-title {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .history-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        .history-list {
+            display: grid;
+            gap: 8px;
+        }
+        .history-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        .history-item:hover {
+            transform: translateX(5px);
+            background: #f0f1f2;
+        }
+        .history-item .expect {
+            font-size: 14px;
+            color: #888;
+            min-width: 90px;
+        }
+        .history-item .nums {
+            flex: 1;
+            display: flex;
+            gap: 5px;
+        }
+        .history-item .ball {
+            width: 26px;
+            height: 26px;
+            font-size: 12px;
+            box-shadow: none;
+        }
+        .history-item .sum {
+            min-width: 50px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .history-item .type {
+            min-width: 45px;
+            text-align: right;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 8px;
+        }
+        .type-da { background: #ffeaa7; color: #d63031; }
+        .type-xiao { background: #81ecec; color: #00b894; }
+        .type-dan { background: #dfe6e9; color: #2d3436; }
+        .type-shuang { background: #fab1a0; color: #e17055; }
+
+        .prediction-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+            color: #fff;
+        }
+        .prediction-card.double {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        }
+        .prediction-card.kill {
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+        }
+        .prediction-title {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .prediction-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .prediction-label {
+            font-size: 16px;
+        }
+        .prediction-value {
+            font-size: 28px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .prediction-status {
+            margin-top: 10px;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .status-correct { color: #00ff88; }
+        .status-wrong { color: #ff6b6b; }
+        .status-pending { color: #ffeaa7; }
+
+        .prediction-history {
+            margin-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 15px;
+        }
+        .prediction-history-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+        .prediction-history-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .prediction-item {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .prediction-item.correct { background: rgba(0,255,136,0.2); }
+        .prediction-item.wrong { background: rgba(255,107,107,0.2); }
+        .prediction-icon { font-size: 10px; }
+
+        .accuracy-bar {
+            margin-top: 15px;
+        }
+        .accuracy-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .accuracy-track {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .accuracy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00b894);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .position-prediction-content {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .position-item {
+            flex: 1;
+            min-width: 80px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+        }
+        .position-item.sum-item {
+            background: rgba(255,220,100,0.25);
+        }
+        .position-label {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+        .position-value {
+            font-size: 32px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 50px;
+        }
+        .position-value.sum-value {
+            background: rgba(255,200,80,0.3);
+            color: #ffeaa7;
+        }
+        .position-basis {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 8px;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>开奖数据</h1>
+
+        <div class="card">
+            <div class="card-title">最新一期</div>
+            <div class="latest-result">
+                <div class="balls" id="latest-balls"></div>
+                <div class="info">
+                    <div class="expect" id="latest-expect">-</div>
+                    <div class="details">
+                        <span id="latest-sum"></span>
+                        <span id="latest-type"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card countdown-box">
+            <div class="card-title">距离下次开奖</div>
+            <div class="countdown" id="countdown">--:--</div>
+            <div class="countdown-label">每 3.5 分钟开奖一次</div>
+        </div>
+
+        <div class="prediction-card">
+            <div class="prediction-title">组合预测</div>
+            <div class="prediction-content">
+                <span class="prediction-label">下一期预测:</span>
+                <span class="prediction-value" id="prediction-value">--</span>
+            </div>
+            <div class="prediction-status" id="prediction-status">
+                <span id="prediction-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="prediction-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="accuracy-value">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="history-title">历史记录</div>
+            <div class="history-list" id="history-list">
+                <div style="text-align:center;color:#aaa;padding:20px;">加载中...</div>
+            </div>
+        </div>
+
+        <div class="prediction-card double">
+            <div class="prediction-title">双组合预测</div>
+            <div class="prediction-content">
+                <span class="prediction-label">下一期预测:</span>
+                <span class="prediction-value" id="double-combo-value">--</span>
+            </div>
+            <div class="prediction-status" id="double-combo-status">
+                <span id="double-combo-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="double-combo-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="double-combo-accuracy">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="double-combo-accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prediction-card kill">
+            <div class="prediction-title">杀组合预测</div>
+            <div class="prediction-content">
+                <span class="prediction-label">下一期杀:</span>
+                <span class="prediction-value" id="kill-combo-value">--</span>
+            </div>
+            <div class="prediction-status" id="kill-combo-status">
+                <span id="kill-combo-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="kill-combo-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="kill-combo-accuracy">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="kill-combo-accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prediction-card kill">
+            <div class="prediction-title">杀双组合预测</div>
+            <div class="prediction-content">
+                <span class="prediction-label">下一期杀:</span>
+                <span class="prediction-value" id="kill-double-combo-value">--</span>
+            </div>
+            <div class="prediction-status" id="kill-double-combo-status">
+                <span id="kill-double-combo-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="kill-double-combo-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="kill-double-combo-accuracy">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="kill-double-combo-accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prediction-card kill">
+            <div class="prediction-title">杀余数预测</div>
+            <div class="prediction-content">
+                <span class="prediction-label">下一期杀:</span>
+                <span class="prediction-value" id="kill-remainder-value">--</span>
+            </div>
+            <div class="prediction-status" id="kill-remainder-status">
+                <span id="kill-remainder-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="kill-remainder-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="kill-remainder-accuracy">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="kill-remainder-accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prediction-card kill">
+            <div class="prediction-title">杀双余数预测</div>
+            <div class="prediction-content">
+                <span class="prediction-label">下一期杀:</span>
+                <span class="prediction-value" id="kill-double-remainder-value">--</span>
+            </div>
+            <div class="prediction-status" id="kill-double-remainder-status">
+                <span id="kill-double-remainder-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="kill-double-remainder-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="kill-double-remainder-accuracy">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="kill-double-remainder-accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prediction-card" id="position-prediction-card">
+            <div class="prediction-title">定位预测</div>
+            <div class="position-prediction-content">
+                <div class="position-item">
+                    <div class="position-label">第一位</div>
+                    <div class="position-value" id="first-pos-value">--</div>
+                    <div class="position-basis" id="first-pos-basis">-</div>
+                </div>
+                <div class="position-item">
+                    <div class="position-label">第二位</div>
+                    <div class="position-value" id="second-pos-value">--</div>
+                    <div class="position-basis" id="second-pos-basis">-</div>
+                </div>
+                <div class="position-item">
+                    <div class="position-label">第三位</div>
+                    <div class="position-value" id="third-pos-value">--</div>
+                    <div class="position-basis" id="third-pos-basis">-</div>
+                </div>
+                <div class="position-item sum-item">
+                    <div class="position-label">和值</div>
+                    <div class="position-value sum-value" id="pos-sum-value">--</div>
+                    <div class="position-basis" id="pos-sum-basis">-</div>
+                </div>
+            </div>
+            <div class="prediction-status" id="position-prediction-status">
+                <span id="position-prediction-result">-</span>
+            </div>
+            <div class="prediction-history">
+                <div class="prediction-history-title">历史预测记录</div>
+                <div class="prediction-history-list" id="position-prediction-history-list"></div>
+            </div>
+            <div class="accuracy-bar">
+                <div class="accuracy-label">
+                    <span>预测准确率</span>
+                    <span id="position-prediction-accuracy">0%</span>
+                </div>
+                <div class="accuracy-track">
+                    <div class="accuracy-fill" id="position-prediction-accuracy-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 全局变量
+let history = [];
+let latestDrawTime = null;
+let isRequesting = false;
+const DRAW_PERIOD = 210;
+
+// 预测对象类
+function Prediction(expect, value, type) {
+    this.expect = expect;
+    this.value = value;
+    this.type = type;
+    this.verified = false;
+    this.actual = null;
+    this.correct = null;
+}
+
+// 单组合预测变量
+let singlePredictionHistory = [];
+let currentSinglePrediction = null;
+let lastSingleExpect = null;
+let pendingSinglePredictions = []; // 待验证的预测
+
+// 双组合预测变量
+let doublePredictionHistory = [];
+let currentDoublePrediction = null;
+let lastDoubleExpect = null;
+let pendingDoublePredictions = [];
+
+// 杀组合预测变量
+let killPredictionHistory = [];
+let currentKillPrediction = null;
+let lastKillExpect = null;
+let pendingKillPredictions = [];
+
+// 杀双组合预测变量
+let killDoublePredictionHistory = [];
+let currentKillDoublePrediction = null;
+let lastKillDoubleExpect = null;
+let pendingKillDoublePredictions = [];
+
+// 杀余数预测变量
+let killRemainderPredictionHistory = [];
+let currentKillRemainderPrediction = null;
+let lastKillRemainderExpect = null;
+let pendingKillRemainderPredictions = [];
+
+// 杀双余数预测变量
+let killDoubleRemainderPredictionHistory = [];
+let currentKillDoubleRemainderPrediction = null;
+let lastKillDoubleRemainderExpect = null;
+let pendingKillDoubleRemainderPredictions = [];
+
+// 定位预测变量
+let positionPredictionHistory = [];
+let currentPositionPrediction = null;
+let lastPositionExpect = null;
+let pendingPositionPredictions = [];
+
+// 初始化时加载历史记录
+function loadPredictionHistory() {
+    try {
+        const savedSingle = localStorage.getItem('singleComboPredictionHistory');
+        if (savedSingle) {
+            singlePredictionHistory = JSON.parse(savedSingle);
+        }
+        const savedSinglePending = localStorage.getItem('singleComboPendingPredictions');
+        if (savedSinglePending) {
+            pendingSinglePredictions = JSON.parse(savedSinglePending);
+        }
+        const savedDouble = localStorage.getItem('doubleComboPredictionHistory');
+        if (savedDouble) {
+            doublePredictionHistory = JSON.parse(savedDouble);
+        }
+        const savedDoublePending = localStorage.getItem('doubleComboPendingPredictions');
+        if (savedDoublePending) {
+            pendingDoublePredictions = JSON.parse(savedDoublePending);
+        }
+        const savedKill = localStorage.getItem('killComboPredictionHistory');
+        if (savedKill) {
+            killPredictionHistory = JSON.parse(savedKill);
+        }
+        const savedKillPending = localStorage.getItem('killComboPendingPredictions');
+        if (savedKillPending) {
+            pendingKillPredictions = JSON.parse(savedKillPending);
+        }
+        const savedKillDouble = localStorage.getItem('killDoubleComboPredictionHistory');
+        if (savedKillDouble) {
+            killDoublePredictionHistory = JSON.parse(savedKillDouble);
+        }
+        const savedKillDoublePending = localStorage.getItem('killDoubleComboPendingPredictions');
+        if (savedKillDoublePending) {
+            pendingKillDoublePredictions = JSON.parse(savedKillDoublePending);
+        }
+        const savedKillRemainder = localStorage.getItem('killRemainderPredictionHistory');
+        if (savedKillRemainder) {
+            killRemainderPredictionHistory = JSON.parse(savedKillRemainder);
+        }
+        const savedKillRemainderPending = localStorage.getItem('killRemainderPendingPredictions');
+        if (savedKillRemainderPending) {
+            pendingKillRemainderPredictions = JSON.parse(savedKillRemainderPending);
+        }
+        const savedKillDoubleRemainder = localStorage.getItem('killDoubleRemainderPredictionHistory');
+        if (savedKillDoubleRemainder) {
+            killDoubleRemainderPredictionHistory = JSON.parse(savedKillDoubleRemainder);
+        }
+        const savedKillDoubleRemainderPending = localStorage.getItem('killDoubleRemainderPendingPredictions');
+        if (savedKillDoubleRemainderPending) {
+            pendingKillDoubleRemainderPredictions = JSON.parse(savedKillDoubleRemainderPending);
+        }
+        const savedPosition = localStorage.getItem('positionPredictionHistory');
+        if (savedPosition) {
+            positionPredictionHistory = JSON.parse(savedPosition);
+        }
+        const savedPositionPending = localStorage.getItem('positionPendingPredictions');
+        if (savedPositionPending) {
+            pendingPositionPredictions = JSON.parse(savedPositionPending);
+        }
+    } catch (e) {
+        singlePredictionHistory = [];
+        pendingSinglePredictions = [];
+        doublePredictionHistory = [];
+        pendingDoublePredictions = [];
+        killPredictionHistory = [];
+        pendingKillPredictions = [];
+        killDoublePredictionHistory = [];
+        pendingKillDoublePredictions = [];
+        killRemainderPredictionHistory = [];
+        pendingKillRemainderPredictions = [];
+        killDoubleRemainderPredictionHistory = [];
+        pendingKillDoubleRemainderPredictions = [];
+        positionPredictionHistory = [];
+        pendingPositionPredictions = [];
+    }
+}
+
+// 保存历史记录到本地存储
+function savePredictionHistory(type) {
+    try {
+        if (type === 'single') {
+            localStorage.setItem('singleComboPredictionHistory', JSON.stringify(singlePredictionHistory));
+            localStorage.setItem('singleComboPendingPredictions', JSON.stringify(pendingSinglePredictions));
+        } else if (type === 'double') {
+            localStorage.setItem('doubleComboPredictionHistory', JSON.stringify(doublePredictionHistory));
+            localStorage.setItem('doubleComboPendingPredictions', JSON.stringify(pendingDoublePredictions));
+        } else if (type === 'kill') {
+            localStorage.setItem('killComboPredictionHistory', JSON.stringify(killPredictionHistory));
+            localStorage.setItem('killComboPendingPredictions', JSON.stringify(pendingKillPredictions));
+        } else if (type === 'killDouble') {
+            localStorage.setItem('killDoubleComboPredictionHistory', JSON.stringify(killDoublePredictionHistory));
+            localStorage.setItem('killDoubleComboPendingPredictions', JSON.stringify(pendingKillDoublePredictions));
+        } else if (type === 'killRemainder') {
+            localStorage.setItem('killRemainderPredictionHistory', JSON.stringify(killRemainderPredictionHistory));
+            localStorage.setItem('killRemainderPendingPredictions', JSON.stringify(pendingKillRemainderPredictions));
+        } else if (type === 'killDoubleRemainder') {
+            localStorage.setItem('killDoubleRemainderPredictionHistory', JSON.stringify(killDoubleRemainderPredictionHistory));
+            localStorage.setItem('killDoubleRemainderPendingPredictions', JSON.stringify(pendingKillDoubleRemainderPredictions));
+        } else if (type === 'position') {
+            localStorage.setItem('positionPredictionHistory', JSON.stringify(positionPredictionHistory));
+            localStorage.setItem('positionPendingPredictions', JSON.stringify(pendingPositionPredictions));
+        }
+    } catch (e) {
+        console.error('保存失败:', e);
+    }
+}
+
+// 工具函数
+function getTypeFromSum(sum) {
+    const size = sum >= 14 ? '大' : '小';
+    const parity = sum % 2 === 0 ? '双' : '单';
+    return { text: size + parity, size, parity };
+}
+
+function robustParseOpentime(opentime) {
+    const ts = Number(opentime);
+    if (!ts || isNaN(ts)) return Date.now();
+    return ts < 1e12 ? ts * 1000 : ts;
+}
+
+function getTypeClass(item) {
+    const type = item.type || getTypeFromSum(item.sum);
+    if (typeof type === 'string') {
+        if (type.includes('大')) return 'type-da';
+        if (type.includes('小')) return 'type-xiao';
+        if (type.includes('单')) return 'type-dan';
+        if (type.includes('双')) return 'type-shuang';
+    }
+    return '';
+}
+
+// 分析历史数据找出规律
+function analyzePatterns() {
+    if (history.length < 5) return null;
+
+    const recentHistory = history.slice(0, 30);
+    const stats = {
+        combo: { '大单': 0, '大双': 0, '小单': 0, '小双': 0 },
+        recentCombos: [],
+        lastCombo: null,
+        consecutiveCount: 1
+    };
+
+    let prevCombo = null;
+    let consecutiveCount = 1;
+
+    recentHistory.forEach(item => {
+        const type = typeof item.type === 'string' ? getTypeFromSum(item.sum) : item.type;
+        const combo = type.size + type.parity;
+        
+        stats.combo[combo]++;
+        stats.recentCombos.push(combo);
+
+        if (prevCombo === combo) {
+            consecutiveCount++;
+        } else {
+            consecutiveCount = 1;
+        }
+        if (consecutiveCount > stats.consecutiveCount) {
+            stats.consecutiveCount = consecutiveCount;
+        }
+
+        prevCombo = combo;
+    });
+
+    stats.lastCombo = stats.recentCombos[0];
+    return stats;
+}
+
+// 单组合预测 - 预测最可能开的一个组合
+function predictSingleCombo() {
+    const stats = analyzePatterns();
+    if (!stats) return '大单';
+
+    let maxCount = 0, minCount = Infinity;
+    let maxCombo = '大单', minCombo = '大单';
+
+    for (const [combo, count] of Object.entries(stats.combo)) {
+        if (count > maxCount) { maxCount = count; maxCombo = combo; }
+        if (count < minCount) { minCount = count; minCombo = combo; }
+    }
+
+    if (stats.consecutiveCount >= 3 && stats.lastCombo) {
+        const lastSize = stats.lastCombo.charAt(0);
+        const lastParity = stats.lastCombo.charAt(1);
+        const flippedSize = lastSize === '大' ? '小' : '大';
+        const flippedParity = lastParity === '单' ? '双' : '单';
+        
+        if (stats.combo[flippedSize + lastParity] < maxCount - 2) return flippedSize + lastParity;
+        if (stats.combo[lastSize + flippedParity] < maxCount - 2) return lastSize + flippedParity;
+    }
+
+    const avgCount = history.length / 4;
+    if (maxCount > avgCount * 1.5) return minCombo;
+
+    return maxCombo;
+}
+
+// 双组合预测 - 预测最可能开的两个组合
+function predictDoubleCombo() {
+    const stats = analyzePatterns();
+    if (!stats) return ['大单', '大双'];
+
+    const sorted = Object.entries(stats.combo)
+        .sort((a, b) => b[1] - a[1]);
+
+    const topTwo = sorted.slice(0, 2).map(item => item[0]);
+    
+    if (stats.consecutiveCount >= 3 && stats.lastCombo) {
+        const lastSize = stats.lastCombo.charAt(0);
+        const flippedSize = lastSize === '大' ? '小' : '大';
+        const hasFlipped = topTwo.some(c => c.charAt(0) === flippedSize);
+        if (!hasFlipped) {
+            const flipCombo = flippedSize + (topTwo[0].charAt(1));
+            return [flipCombo, topTwo[0]];
+        }
+    }
+
+    return topTwo;
+}
+
+// 杀组合预测 - 预测最不可能开的一个组合
+function predictKillCombo() {
+    const stats = analyzePatterns();
+    if (!stats) return '大单';
+
+    const sorted = Object.entries(stats.combo)
+        .sort((a, b) => a[1] - b[1]);
+
+    return sorted[0][0];
+}
+
+// 杀双组合预测 - 预测最不可能开的两个组合
+function predictKillDoubleCombo() {
+    const stats = analyzePatterns();
+    if (!stats) return ['大单', '大双'];
+
+    const sorted = Object.entries(stats.combo)
+        .sort((a, b) => a[1] - b[1]);
+
+    return sorted.slice(0, 2).map(item => item[0]);
+}
+
+// 分析余数规律
+function analyzeRemainderPatterns() {
+    if (history.length < 5) return null;
+
+    const recentHistory = history.slice(0, 30);
+    const counts = { '3n0': 0, '3n1': 0, '3n2': 0 };
+
+    recentHistory.forEach(item => {
+        const remainder = item.sum % 3;
+        if (remainder === 0) counts['3n0']++;
+        else if (remainder === 1) counts['3n1']++;
+        else counts['3n2']++;
+    });
+
+    return { counts };
+}
+
+// 杀余数预测 - 预测最不可能开的余数
+function predictKillRemainder() {
+    const stats = analyzeRemainderPatterns();
+    if (!stats) return '3n0';
+
+    const sorted = Object.entries(stats.counts)
+        .sort((a, b) => a[1] - b[1]);
+
+    return sorted[0][0];
+}
+
+// 杀双余数预测 - 预测最不可能开的两个余数
+function predictKillDoubleRemainder() {
+    const stats = analyzeRemainderPatterns();
+    if (!stats) return ['3n0', '3n1'];
+
+    const sorted = Object.entries(stats.counts)
+        .sort((a, b) => b[1] - a[1]);
+
+    return sorted.slice(0, 2).map(item => item[0]);
+}
+
+// 验证单组合预测
+function checkSinglePrediction() {
+    if (!currentSinglePrediction || !history.length) return;
+
+    const latest = history[0];
+    const actualCombo = typeof latest.type === 'string' ? latest.type : (typeof latest.type === 'object' ? latest.type.text : getTypeFromSum(latest.sum).text);
+    
+    const isCorrect = currentSinglePrediction === actualCombo;
+    
+    singlePredictionHistory.unshift({
+        expect: latest.expect,
+        predicted: currentSinglePrediction,
+        actual: actualCombo,
+        correct: isCorrect
+    });
+
+    if (singlePredictionHistory.length > 50) {
+        singlePredictionHistory = singlePredictionHistory.slice(0, 50);
+    }
+
+    savePredictionHistory('single');
+    renderSinglePredictionStatus(isCorrect, actualCombo);
+    renderSinglePredictionHistory();
+    renderSingleAccuracy();
+
+    currentSinglePrediction = null;
+}
+
+// 验证双组合预测
+function checkDoublePrediction() {
+    if (!currentDoublePrediction || !history.length) return;
+
+    const latest = history[0];
+    const actualCombo = typeof latest.type === 'string' ? latest.type : (typeof latest.type === 'object' ? latest.type.text : getTypeFromSum(latest.sum).text);
+    
+    const isCorrect = currentDoublePrediction.includes(actualCombo);
+    
+    doublePredictionHistory.unshift({
+        expect: latest.expect,
+        predicted: currentDoublePrediction.join('+'),
+        actual: actualCombo,
+        correct: isCorrect
+    });
+
+    if (doublePredictionHistory.length > 50) {
+        doublePredictionHistory = doublePredictionHistory.slice(0, 50);
+    }
+
+    savePredictionHistory('double');
+    renderDoublePredictionStatus(isCorrect, actualCombo);
+    renderDoublePredictionHistory();
+    renderDoubleAccuracy();
+
+    currentDoublePrediction = null;
+}
+
+// 验证杀组合预测
+function checkKillPrediction() {
+    if (!currentKillPrediction || !history.length) return;
+
+    const latest = history[0];
+    const actualCombo = typeof latest.type === 'string' ? latest.type : (typeof latest.type === 'object' ? latest.type.text : getTypeFromSum(latest.sum).text);
+    
+    const isCorrect = currentKillPrediction !== actualCombo;
+    
+    killPredictionHistory.unshift({
+        expect: latest.expect,
+        predicted: '杀' + currentKillPrediction,
+        actual: actualCombo,
+        correct: isCorrect
+    });
+
+    if (killPredictionHistory.length > 50) {
+        killPredictionHistory = killPredictionHistory.slice(0, 50);
+    }
+
+    savePredictionHistory('kill');
+    renderKillPredictionStatus(isCorrect, actualCombo);
+    renderKillPredictionHistory();
+    renderKillAccuracy();
+
+    currentKillPrediction = null;
+}
+
+// 验证杀双组合预测
+function checkKillDoublePrediction() {
+    if (!currentKillDoublePrediction || !history.length) return;
+
+    const latest = history[0];
+    const actualCombo = typeof latest.type === 'string' ? latest.type : (typeof latest.type === 'object' ? latest.type.text : getTypeFromSum(latest.sum).text);
+    
+    const isCorrect = !currentKillDoublePrediction.includes(actualCombo);
+    
+    killDoublePredictionHistory.unshift({
+        expect: latest.expect,
+        predicted: '杀' + currentKillDoublePrediction.join('+'),
+        actual: actualCombo,
+        correct: isCorrect
+    });
+
+    if (killDoublePredictionHistory.length > 50) {
+        killDoublePredictionHistory = killDoublePredictionHistory.slice(0, 50);
+    }
+
+    savePredictionHistory('killDouble');
+    renderKillDoublePredictionStatus(isCorrect, actualCombo);
+    renderKillDoublePredictionHistory();
+    renderKillDoubleAccuracy();
+
+    currentKillDoublePrediction = null;
+}
+
+// 验证杀余数预测
+function checkKillRemainderPrediction() {
+    if (!currentKillRemainderPrediction || !history.length) return;
+
+    const latest = history[0];
+    const actualRemainder = latest.sum % 3;
+    const actualRemainderStr = '3n' + actualRemainder;
+    
+    const isCorrect = currentKillRemainderPrediction !== actualRemainderStr;
+    
+    killRemainderPredictionHistory.unshift({
+        expect: latest.expect,
+        predicted: '杀' + currentKillRemainderPrediction,
+        actual: actualRemainderStr,
+        correct: isCorrect
+    });
+
+    if (killRemainderPredictionHistory.length > 50) {
+        killRemainderPredictionHistory = killRemainderPredictionHistory.slice(0, 50);
+    }
+
+    savePredictionHistory('killRemainder');
+    renderKillRemainderPredictionStatus(isCorrect, actualRemainderStr);
+    renderKillRemainderPredictionHistory();
+    renderKillRemainderAccuracy();
+
+    currentKillRemainderPrediction = null;
+}
+
+// 验证杀双余数预测
+function checkKillDoubleRemainderPrediction() {
+    if (!currentKillDoubleRemainderPrediction || !history.length) return;
+
+    const latest = history[0];
+    const actualRemainder = latest.sum % 3;
+    const actualRemainderStr = '3n' + actualRemainder;
+
+    const isCorrect = !currentKillDoubleRemainderPrediction.includes(actualRemainderStr);
+
+    killDoubleRemainderPredictionHistory.unshift({
+        expect: latest.expect,
+        predicted: '杀' + currentKillDoubleRemainderPrediction.join('+'),
+        actual: actualRemainderStr,
+        correct: isCorrect
+    });
+
+    if (killDoubleRemainderPredictionHistory.length > 50) {
+        killDoubleRemainderPredictionHistory = killDoubleRemainderPredictionHistory.slice(0, 50);
+    }
+
+    savePredictionHistory('killDoubleRemainder');
+    renderKillDoubleRemainderPredictionStatus(isCorrect, actualRemainderStr);
+    renderKillDoubleRemainderPredictionHistory();
+    renderKillDoubleRemainderAccuracy();
+
+    currentKillDoubleRemainderPrediction = null;
+}
+
+// 验证定位预测
+function verifyPositionPrediction() {
+    if (!pendingPositionPredictions.length || !history.length) return;
+
+    const latest = history[0];
+    const latestExpect = parseInt(latest.expect);
+
+    const pendingIndex = pendingPositionPredictions.findIndex(p => parseInt(p.expect) === latestExpect);
+    if (pendingIndex === -1) return;
+
+    const pending = pendingPositionPredictions[pendingIndex];
+    const actualFirst = latest.nums[0];
+    const actualSecond = latest.nums[1];
+    const actualThird = latest.nums[2];
+    const actualSum = latest.sum;
+
+    const firstCorrect = pending.value.first === actualFirst;
+    const secondCorrect = pending.value.second === actualSecond;
+    const thirdCorrect = pending.value.third === actualThird;
+    const sumCorrect = pending.value.sum === actualSum;
+
+    positionPredictionHistory.unshift({
+        expect: latestExpect,
+        predicted: pending.value.first + ',' + pending.value.second + ',' + pending.value.third + '=和' + pending.value.sum,
+        actual: actualFirst + ',' + actualSecond + ',' + actualThird + '=和' + actualSum,
+        correct: sumCorrect,
+        firstCorrect: firstCorrect,
+        secondCorrect: secondCorrect,
+        thirdCorrect: thirdCorrect
+    });
+
+    if (positionPredictionHistory.length > 50) {
+        positionPredictionHistory.splice(50);
+    }
+
+    pendingPositionPredictions.splice(pendingIndex, 1);
+    savePredictionHistory('position');
+
+    renderPositionPredictionStatus(sumCorrect, actualFirst, actualSecond, actualThird, actualSum);
+    renderPositionPredictionHistory();
+    renderPositionAccuracy();
+}
+
+// 渲染单组合预测结果状态
+function renderSinglePredictionStatus(isCorrect, actualCombo) {
+    const statusEl = document.getElementById('prediction-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 预测正确! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 预测错误! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染双组合预测结果状态
+function renderDoublePredictionStatus(isCorrect, actualCombo) {
+    const statusEl = document.getElementById('double-combo-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 预测正确! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 预测错误! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染杀组合预测结果状态
+function renderKillPredictionStatus(isCorrect, actualCombo) {
+    const statusEl = document.getElementById('kill-combo-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 杀对! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 杀错! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染杀双组合预测结果状态
+function renderKillDoublePredictionStatus(isCorrect, actualCombo) {
+    const statusEl = document.getElementById('kill-double-combo-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 杀对! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 杀错! 实际开出: ${actualCombo}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染单组合预测历史
+function renderSinglePredictionHistory() {
+    const listEl = document.getElementById('prediction-history-list');
+    if (singlePredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = singlePredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染双组合预测历史
+function renderDoublePredictionHistory() {
+    const listEl = document.getElementById('double-combo-history-list');
+    if (doublePredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = doublePredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染杀组合预测历史
+function renderKillPredictionHistory() {
+    const listEl = document.getElementById('kill-combo-history-list');
+    if (killPredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = killPredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染杀双组合预测历史
+function renderKillDoublePredictionHistory() {
+    const listEl = document.getElementById('kill-double-combo-history-list');
+    if (killDoublePredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = killDoublePredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染杀余数预测结果状态
+function renderKillRemainderPredictionStatus(isCorrect, actualRemainder) {
+    const statusEl = document.getElementById('kill-remainder-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 杀对! 实际开出: ${actualRemainder}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 杀错! 实际开出: ${actualRemainder}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染杀余数预测历史
+function renderKillRemainderPredictionHistory() {
+    const listEl = document.getElementById('kill-remainder-history-list');
+    if (killRemainderPredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = killRemainderPredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染杀双余数预测结果状态
+function renderKillDoubleRemainderPredictionStatus(isCorrect, actualRemainder) {
+    const statusEl = document.getElementById('kill-double-remainder-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 杀对! 实际开出: ${actualRemainder}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 杀错! 实际开出: ${actualRemainder}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染定位预测结果状态
+function renderPositionPredictionStatus(isCorrect, actualFirst, actualSecond, actualThird, actualSum) {
+    const statusEl = document.getElementById('position-prediction-result');
+    if (isCorrect) {
+        statusEl.textContent = `✓ 预测正确! 实际开出: ${actualFirst}+${actualSecond}+${actualThird}=${actualSum}`;
+        statusEl.className = 'status-correct';
+    } else {
+        statusEl.textContent = `✗ 预测错误! 实际开出: ${actualFirst}+${actualSecond}+${actualThird}=${actualSum}`;
+        statusEl.className = 'status-wrong';
+    }
+}
+
+// 渲染杀双余数预测历史
+function renderKillDoubleRemainderPredictionHistory() {
+    const listEl = document.getElementById('kill-double-remainder-history-list');
+    if (killDoubleRemainderPredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = killDoubleRemainderPredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染定位预测历史
+function renderPositionPredictionHistory() {
+    const listEl = document.getElementById('position-prediction-history-list');
+    if (positionPredictionHistory.length === 0) {
+        listEl.innerHTML = '<span style="opacity:0.5;">暂无预测记录</span>';
+        return;
+    }
+
+    const html = positionPredictionHistory.map(item => {
+        const icon = item.correct ? '✓' : '✗';
+        const className = item.correct ? 'correct' : 'wrong';
+        return `<div class="prediction-item ${className}">
+            <span class="prediction-icon">${icon}</span>
+            <span>期${item.expect}: ${item.predicted}→${item.actual}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = html;
+}
+
+// 渲染单组合准确率
+function renderSingleAccuracy() {
+    if (singlePredictionHistory.length === 0) {
+        document.getElementById('accuracy-value').textContent = '0%';
+        document.getElementById('accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = singlePredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / singlePredictionHistory.length) * 100);
+    
+    document.getElementById('accuracy-value').textContent = `${accuracy}%`;
+    document.getElementById('accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 渲染双组合准确率
+function renderDoubleAccuracy() {
+    if (doublePredictionHistory.length === 0) {
+        document.getElementById('double-combo-accuracy').textContent = '0%';
+        document.getElementById('double-combo-accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = doublePredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / doublePredictionHistory.length) * 100);
+    
+    document.getElementById('double-combo-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('double-combo-accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 渲染杀组合准确率
+function renderKillAccuracy() {
+    if (killPredictionHistory.length === 0) {
+        document.getElementById('kill-combo-accuracy').textContent = '0%';
+        document.getElementById('kill-combo-accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = killPredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / killPredictionHistory.length) * 100);
+    
+    document.getElementById('kill-combo-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('kill-combo-accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 渲染杀双组合准确率
+function renderKillDoubleAccuracy() {
+    if (killDoublePredictionHistory.length === 0) {
+        document.getElementById('kill-double-combo-accuracy').textContent = '0%';
+        document.getElementById('kill-double-combo-accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = killDoublePredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / killDoublePredictionHistory.length) * 100);
+    
+    document.getElementById('kill-double-combo-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('kill-double-combo-accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 渲染杀余数准确率
+function renderKillRemainderAccuracy() {
+    if (killRemainderPredictionHistory.length === 0) {
+        document.getElementById('kill-remainder-accuracy').textContent = '0%';
+        document.getElementById('kill-remainder-accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = killRemainderPredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / killRemainderPredictionHistory.length) * 100);
+    
+    document.getElementById('kill-remainder-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('kill-remainder-accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 渲染杀双余数准确率
+function renderKillDoubleRemainderAccuracy() {
+    if (killDoubleRemainderPredictionHistory.length === 0) {
+        document.getElementById('kill-double-remainder-accuracy').textContent = '0%';
+        document.getElementById('kill-double-remainder-accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = killDoubleRemainderPredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / killDoubleRemainderPredictionHistory.length) * 100);
+
+    document.getElementById('kill-double-remainder-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('kill-double-remainder-accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 渲染定位准确率
+function renderPositionAccuracy() {
+    if (positionPredictionHistory.length === 0) {
+        document.getElementById('position-prediction-accuracy').textContent = '0%';
+        document.getElementById('position-prediction-accuracy-fill').style.width = '0%';
+        return;
+    }
+
+    const correctCount = positionPredictionHistory.filter(p => p.correct).length;
+    const accuracy = Math.round((correctCount / positionPredictionHistory.length) * 100);
+
+    document.getElementById('position-prediction-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('position-prediction-accuracy-fill').style.width = `${accuracy}%`;
+}
+
+// 通用预测验证函数
+function verifyPrediction(pendingList, historyList, type, getActual, isCorrectFn) {
+    if (!history.length) return;
+    
+    // 从历史数据中找到对应期数的数据
+    for (const draw of history) {
+        const expect = parseInt(draw.expect);
+        // 检查这个期数是否有待验证的预测
+        const pendingIndex = pendingList.findIndex(p => parseInt(p.expect) === expect);
+        if (pendingIndex !== -1) {
+            const pending = pendingList[pendingIndex];
+            const actual = getActual(draw);
+            const correct = isCorrectFn(pending.value, actual);
+            
+            // 添加到历史记录
+            historyList.unshift({
+                expect: expect,
+                predicted: type.startsWith('kill') ? '杀' + (Array.isArray(pending.value) ? pending.value.join('+') : pending.value) : (Array.isArray(pending.value) ? pending.value.join(' + ') : pending.value),
+                actual: actual,
+                correct: correct
+            });
+            
+            // 保持最多50条历史记录
+            if (historyList.length > 50) {
+                historyList.splice(50);
+            }
+            
+            // 从待验证列表中移除
+            pendingList.splice(pendingIndex, 1);
+            
+            savePredictionHistory(type);
+        }
+    }
+}
+
+// 获取实际单组合
+function getSingleActual(draw) {
+    return typeof draw.type === 'string' ? draw.type : getTypeFromSum(draw.sum).text;
+}
+
+// 获取实际余数
+function getRemainderActual(draw) {
+    return '3n' + (draw.sum % 3);
+}
+
+// 验证单组合是否正确
+function isSingleCorrect(predicted, actual) {
+    return predicted === actual;
+}
+
+// 验证双组合是否正确
+function isDoubleCorrect(predicted, actual) {
+    return predicted.includes(actual);
+}
+
+// 验证杀组合是否正确
+function isKillCorrect(predicted, actual) {
+    return predicted !== actual;
+}
+
+// 验证杀双组合是否正确
+function isKillDoubleCorrect(predicted, actual) {
+    return !predicted.includes(actual);
+}
+
+// ==================== 深度智能分析系统 ====================
+
+// 深度分析历史数据的所有规律
+function deepAnalyzeHistory() {
+    if (history.length < 10) return null;
+    
+    const recent = history.slice(0, 50);
+    const analysis = {
+        // 基础统计
+        comboStats: { '大单': 0, '大双': 0, '小单': 0, '小双': 0 },
+        remainderStats: { '3n0': 0, '3n1': 0, '3n2': 0 },
+        sizeStats: { '大': 0, '小': 0 },
+        parityStats: { '单': 0, '双': 0 },
+        sumStats: { min: 27, max: 0, avg: 0, values: [] },
+        
+        // 序列分析
+        recentCombos: [],
+        recentRemainders: [],
+        recentSizes: [],
+        recentParities: [],
+        recentSums: [],
+        
+        // 转换分析 - 从前一期到后一期的变化
+        transitions: {
+            combo: {},
+            size: {},
+            parity: {},
+            remainder: {}
+        },
+        
+        // 连续模式
+        consecutive: {
+            combo: {},
+            size: {},
+            parity: {},
+            remainder: {}
+        },
+        
+        // 遗漏分析
+        lastAppeared: {},
+        intervals: {},
+        
+        // 和值分析
+        sumRanges: { '0-6': 0, '7-13': 0, '14-20': 0, '21-27': 0 },
+        sumTrend: 'neutral',
+    };
+    
+    let totalSum = 0;
+    let prev = null;
+    let consecutiveCounts = {
+        combo: {}, size: {}, parity: {}, remainder: {}
+    };
+    
+    for (let i = recent.length - 1; i >= 0; i--) {
+        const item = recent[i];
+        const combo = getTypeFromSum(item.sum).text;
+        const size = combo.charAt(0);
+        const parity = combo.charAt(1);
+        const remainder = '3n' + (item.sum % 3);
+        
+        // 基础统计
+        analysis.comboStats[combo]++;
+        analysis.remainderStats[remainder]++;
+        analysis.sizeStats[size]++;
+        analysis.parityStats[parity]++;
+        analysis.sumStats.min = Math.min(analysis.sumStats.min, item.sum);
+        analysis.sumStats.max = Math.max(analysis.sumStats.max, item.sum);
+        analysis.sumStats.values.push(item.sum);
+        totalSum += item.sum;
+        
+        // 和值区间
+        if (item.sum <= 6) analysis.sumRanges['0-6']++;
+        else if (item.sum <= 13) analysis.sumRanges['7-13']++;
+        else if (item.sum <= 20) analysis.sumRanges['14-20']++;
+        else analysis.sumRanges['21-27']++;
+        
+        // 记录序列
+        analysis.recentCombos.unshift(combo);
+        analysis.recentRemainders.unshift(remainder);
+        analysis.recentSizes.unshift(size);
+        analysis.recentParities.unshift(parity);
+        analysis.recentSums.unshift(item.sum);
+        
+        // 记录最后出现位置
+        if (!analysis.lastAppeared[combo]) analysis.lastAppeared[combo] = i;
+        
+        // 分析转换
+        if (prev) {
+            const comboTrans = prev.combo + '→' + combo;
+            const sizeTrans = prev.size + '→' + size;
+            const parityTrans = prev.parity + '→' + parity;
+            const remainderTrans = prev.remainder + '→' + remainder;
+            
+            analysis.transitions.combo[comboTrans] = (analysis.transitions.combo[comboTrans] || 0) + 1;
+            analysis.transitions.size[sizeTrans] = (analysis.transitions.size[sizeTrans] || 0) + 1;
+            analysis.transitions.parity[parityTrans] = (analysis.transitions.parity[parityTrans] || 0) + 1;
+            analysis.transitions.remainder[remainderTrans] = (analysis.transitions.remainder[remainderTrans] || 0) + 1;
+        }
+        
+        // 分析连续
+        if (prev && prev.combo === combo) {
+            consecutiveCounts.combo[combo] = (consecutiveCounts.combo[combo] || 0) + 1;
+            analysis.consecutive.combo[combo] = Math.max(
+                analysis.consecutive.combo[combo] || 0, consecutiveCounts.combo[combo]
+            );
+        } else {
+            consecutiveCounts.combo[combo] = 1;
+        }
+        
+        if (prev && prev.size === size) {
+            consecutiveCounts.size[size] = (consecutiveCounts.size[size] || 0) + 1;
+            analysis.consecutive.size[size] = Math.max(
+                analysis.consecutive.size[size] || 0, consecutiveCounts.size[size]
+            );
+        } else {
+            consecutiveCounts.size[size] = 1;
+        }
+        
+        if (prev && prev.parity === parity) {
+            consecutiveCounts.parity[parity] = (consecutiveCounts.parity[parity] || 0) + 1;
+            analysis.consecutive.parity[parity] = Math.max(
+                analysis.consecutive.parity[parity] || 0, consecutiveCounts.parity[parity]
+            );
+        } else {
+            consecutiveCounts.parity[parity] = 1;
+        }
+        
+        if (prev && prev.remainder === remainder) {
+            consecutiveCounts.remainder[remainder] = (consecutiveCounts.remainder[remainder] || 0) + 1;
+            analysis.consecutive.remainder[remainder] = Math.max(
+                analysis.consecutive.remainder[remainder] || 0, consecutiveCounts.remainder[remainder]
+            );
+        } else {
+            consecutiveCounts.remainder[remainder] = 1;
+        }
+        
+        prev = { combo, size, parity, remainder, sum: item.sum };
+    }
+    
+    analysis.sumStats.avg = Math.round(totalSum / recent.length);
+    
+    // 分析和值趋势
+    const last5Sums = analysis.recentSums.slice(0, 5);
+    const sumTrendUp = last5Sums.filter((s, i) => i > 0 && s > last5Sums[i-1]).length;
+    const sumTrendDown = last5Sums.filter((s, i) => i > 0 && s < last5Sums[i-1]).length;
+    if (sumTrendUp >= 3) analysis.sumTrend = 'hot';
+    else if (sumTrendDown >= 3) analysis.sumTrend = 'cold';
+    
+    return analysis;
+}
+
+// 获取当前连续次数
+function getCurrentConsecutive(sequence, value) {
+    let count = 0;
+    for (let i = 0; i < sequence.length; i++) {
+        if (sequence[i] === value) count++;
+        else break;
+    }
+    return count;
+}
+
+// 计算组合预测分数 - 越高越可能
+function calculateComboScore(analysis, combo) {
+    let score = 0;
+    const total = analysis.recentCombos.length;
+    
+    // 1. 基础频率
+    const comboFreq = analysis.comboStats[combo] / total;
+    score += comboFreq * 100;
+    
+    // 2. 从最后一期转换的概率
+    const lastCombo = analysis.recentCombos[0];
+    const transKey = lastCombo + '→' + combo;
+    const transCount = analysis.transitions.combo[transKey] || 0;
+    const totalTransFromLast = Object.keys(analysis.transitions.combo)
+        .filter(k => k.startsWith(lastCombo + '→'))
+        .reduce((sum, k) => sum + (analysis.transitions.combo[k] || 0), 0);
+    if (totalTransFromLast > 0) {
+        score += (transCount / totalTransFromLast) * 50;
+    }
+    
+    // 3. 避免连续
+    const currentConsecutive = getCurrentConsecutive(analysis.recentCombos, combo);
+    if (currentConsecutive >= 2) {
+        score -= 30 * currentConsecutive;
+    }
+    
+    // 4. 遗漏分析 - 如果很久没出现，可能要出了
+    const avgInterval = total / 4; // 4个组合
+    const lastAppearedIdx = analysis.lastAppeared[combo];
+    if (lastAppearedIdx !== undefined) {
+        const missed = lastAppearedIdx;
+        if (missed > avgInterval * 1.5) {
+            score += 20; // 冷号回补
+        }
+    }
+    
+    // 5. 大小单双趋势配合
+    const size = combo.charAt(0);
+    const parity = combo.charAt(1);
+    const sizeFreq = analysis.sizeStats[size] / total;
+    const parityFreq = analysis.parityStats[parity] / total;
+    score += (sizeFreq + parityFreq) * 25;
+    
+    // 6. 和值趋势
+    if ((size === '大' && analysis.sumTrend === 'hot') ||
+        (size === '小' && analysis.sumTrend === 'cold')) {
+        score += 15;
+    }
+    
+    return score;
+}
+
+// 计算余数预测分数 - 越高越可能
+function calculateRemainderScore(analysis, remainder) {
+    let score = 0;
+    const total = analysis.recentRemainders.length;
+    
+    // 1. 基础频率
+    const freq = analysis.remainderStats[remainder] / total;
+    score += freq * 100;
+    
+    // 2. 转换概率
+    const lastRemainder = analysis.recentRemainders[0];
+    const transKey = lastRemainder + '→' + remainder;
+    const transCount = analysis.transitions.remainder[transKey] || 0;
+    const totalTransFromLast = Object.keys(analysis.transitions.remainder)
+        .filter(k => k.startsWith(lastRemainder + '→'))
+        .reduce((sum, k) => sum + (analysis.transitions.remainder[k] || 0), 0);
+    if (totalTransFromLast > 0) {
+        score += (transCount / totalTransFromLast) * 50;
+    }
+    
+    // 3. 避免连续
+    const currentConsecutive = getCurrentConsecutive(analysis.recentRemainders, remainder);
+    if (currentConsecutive >= 2) {
+        score -= 30 * currentConsecutive;
+    }
+    
+    return score;
+}
+
+// ==================== 智能规律分析预测系统 ====================
+
+// 获取当前连续次数（从最新一期开始）
+function getCurrentConsecutiveFromStart(sequence, value) {
+    let count = 0;
+    for (let i = 0; i < Math.min(sequence.length, 10); i++) {
+        if (sequence[i] === value) count++;
+        else break;
+    }
+    return count;
+}
+
+// 获取某组合上次出现的位置（从最新一期开始算，0=最新）
+function getLastAppearedIndex(sequence, value) {
+    for (let i = 0; i < sequence.length; i++) {
+        if (sequence[i] === value) return i;
+    }
+    return -1; // 没出现过
+}
+
+// 计算杀组合的动态评分
+function calculateKillComboScore(analysis) {
+    const combos = ['大单', '大双', '小单', '小双'];
+    const scores = {};
+    const total = analysis.recentCombos.length;
+    
+    for (const combo of combos) {
+        let score = 0;
+        
+        // 1. 出现频率（次数越少分数越低，越容易被杀）
+        const freq = analysis.comboStats[combo] / total;
+        score -= freq * 40; // 频率低的容易被杀
+        
+        // 2. 当前连续次数（连续多的反转可能性大，不容易被杀）
+        const consecutive = getCurrentConsecutiveFromStart(analysis.recentCombos, combo);
+        if (consecutive >= 2) {
+            score -= consecutive * 15; // 连续出现的不容易被杀
+        }
+        
+        // 3. 遗漏分析（很久没出现的不容易被杀，因为可能要出了）
+        const lastAppeared = getLastAppearedIndex(analysis.recentCombos, combo);
+        if (lastAppeared === -1 || lastAppeared > 5) {
+            score += 25; // 遗漏久的回补可能性大
+        } else if (lastAppeared <= 2) {
+            score -= 10; // 最近刚出现
+        }
+        
+        // 4. 从最后一期的转换概率（如果某个组合很少从最后一期转换出来，适合杀）
+        const lastCombo = analysis.recentCombos[0];
+        const transKey = lastCombo + '→' + combo;
+        const transCount = analysis.transitions.combo[transKey] || 0;
+        const totalTransFromLast = Object.keys(analysis.transitions.combo)
+            .filter(k => k.startsWith(lastCombo + '→'))
+            .reduce((sum, k) => sum + (analysis.transitions.combo[k] || 0), 0);
+        if (totalTransFromLast > 0) {
+            const transProb = transCount / totalTransFromLast;
+            score -= transProb * 30; // 不容易转换出来的适合杀
+        }
+        
+        // 5. 大小单双配合（杀弱的）
+        const size = combo.charAt(0);
+        const parity = combo.charAt(1);
+        const sizeFreq = analysis.sizeStats[size] / total;
+        const parityFreq = analysis.parityStats[parity] / total;
+        score -= (sizeFreq + parityFreq) * 15;
+        
+        scores[combo] = score;
+    }
+    
+    return scores;
+}
+
+// 计算杀余数的动态评分
+function calculateKillRemainderScore(analysis) {
+    const remainders = ['3n0', '3n1', '3n2'];
+    const scores = {};
+    const total = analysis.recentRemainders.length;
+    
+    for (const remainder of remainders) {
+        let score = 0;
+        
+        // 1. 出现频率
+        const freq = analysis.remainderStats[remainder] / total;
+        score -= freq * 40;
+        
+        // 2. 当前连续次数
+        const consecutive = getCurrentConsecutiveFromStart(analysis.recentRemainders, remainder);
+        if (consecutive >= 2) {
+            score -= consecutive * 15;
+        }
+        
+        // 3. 遗漏分析
+        const lastAppeared = getLastAppearedIndex(analysis.recentRemainders, remainder);
+        if (lastAppeared === -1 || lastAppeared > 5) {
+            score += 25;
+        } else if (lastAppeared <= 2) {
+            score -= 10;
+        }
+        
+        // 4. 转换概率
+        const lastRemainder = analysis.recentRemainders[0];
+        const transKey = lastRemainder + '→' + remainder;
+        const transCount = analysis.transitions.remainder[transKey] || 0;
+        const totalTransFromLast = Object.keys(analysis.transitions.remainder)
+            .filter(k => k.startsWith(lastRemainder + '→'))
+            .reduce((sum, k) => sum + (analysis.transitions.remainder[k] || 0), 0);
+        if (totalTransFromLast > 0) {
+            const transProb = transCount / totalTransFromLast;
+            score -= transProb * 30;
+        }
+        
+        scores[remainder] = score;
+    }
+    
+    return scores;
+}
+
+// ==================== 预测函数 ====================
+
+// 单组合预测 - 综合分析找出最可能出现的组合
+function predictSingleComboSmart() {
+    const analysis = deepAnalyzeHistory();
+    if (!analysis) return '大单';
+    
+    const combos = ['大单', '大双', '小单', '小双'];
+    const scores = {};
+    
+    for (const combo of combos) {
+        let score = 0;
+        const total = analysis.recentCombos.length;
+        
+        // 1. 出现频率（次数越多越可能）
+        score += (analysis.comboStats[combo] / total) * 30;
+        
+        // 2. 当前连续次数（连续多的反转可能大）
+        const consecutive = getCurrentConsecutiveFromStart(analysis.recentCombos, combo);
+        if (consecutive >= 2) {
+            score -= consecutive * 20;
+        }
+        
+        // 3. 遗漏分析（很久没出现的可能回补）
+        const lastAppeared = getLastAppearedIndex(analysis.recentCombos, combo);
+        if (lastAppeared > 8) {
+            score += 25;
+        } else if (lastAppeared === -1) {
+            score += 15;
+        }
+        
+        // 4. 转换概率（从最后一期转换出来的概率）
+        const lastCombo = analysis.recentCombos[0];
+        const transKey = lastCombo + '→' + combo;
+        const transCount = analysis.transitions.combo[transKey] || 0;
+        const totalTransFromLast = Object.keys(analysis.transitions.combo)
+            .filter(k => k.startsWith(lastCombo + '→'))
+            .reduce((sum, k) => sum + (analysis.transitions.combo[k] || 0), 0);
+        if (totalTransFromLast > 0) {
+            score += (transCount / totalTransFromLast) * 25;
+        }
+        
+        scores[combo] = score;
+    }
+    
+    let bestCombo = '大单';
+    let bestScore = -Infinity;
+    for (const combo of combos) {
+        if (scores[combo] > bestScore) {
+            bestScore = scores[combo];
+            bestCombo = combo;
+        }
+    }
+    
+    return bestCombo;
+}
+
+// 双组合预测 - 综合分析找出最可能出现的两个组合
+function predictDoubleComboSmart() {
+    const analysis = deepAnalyzeHistory();
+    if (!analysis) return ['大单', '大双'];
+    
+    const combos = ['大单', '大双', '小单', '小双'];
+    const scores = {};
+    const total = analysis.recentCombos.length;
+    
+    for (const combo of combos) {
+        let score = 0;
+        
+        // 1. 出现频率
+        score += (analysis.comboStats[combo] / total) * 30;
+        
+        // 2. 当前连续次数
+        const consecutive = getCurrentConsecutiveFromStart(analysis.recentCombos, combo);
+        if (consecutive >= 2) {
+            score -= consecutive * 20;
+        }
+        
+        // 3. 遗漏分析
+        const lastAppeared = getLastAppearedIndex(analysis.recentCombos, combo);
+        if (lastAppeared > 8) {
+            score += 25;
+        } else if (lastAppeared === -1) {
+            score += 15;
+        }
+        
+        // 4. 转换概率
+        const lastCombo = analysis.recentCombos[0];
+        const transKey = lastCombo + '→' + combo;
+        const transCount = analysis.transitions.combo[transKey] || 0;
+        const totalTransFromLast = Object.keys(analysis.transitions.combo)
+            .filter(k => k.startsWith(lastCombo + '→'))
+            .reduce((sum, k) => sum + (analysis.transitions.combo[k] || 0), 0);
+        if (totalTransFromLast > 0) {
+            score += (transCount / totalTransFromLast) * 25;
+        }
+        
+        scores[combo] = score;
+    }
+    
+    const sorted = combos.sort((a, b) => scores[b] - scores[a]);
+    return sorted.slice(0, 2);
+}
+
+// 杀组合预测 - 找出最不适合出现的组合
+function predictKillComboSmart() {
+    const analysis = deepAnalyzeHistory();
+    if (!analysis) return '大单';
+    
+    const scores = calculateKillComboScore(analysis);
+    
+    let worstCombo = '大单';
+    let worstScore = Infinity;
+    for (const combo of Object.keys(scores)) {
+        if (scores[combo] < worstScore) {
+            worstScore = scores[combo];
+            worstCombo = combo;
+        }
+    }
+    
+    return worstCombo;
+}
+
+// 杀双组合预测 - 找出最不适合出现的两个组合
+function predictKillDoubleComboSmart() {
+    const analysis = deepAnalyzeHistory();
+    if (!analysis) return ['大单', '大双'];
+    
+    const scores = calculateKillComboScore(analysis);
+    
+    const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+    return sorted.slice(0, 2).map(item => item[0]);
+}
+
+// 杀余数预测 - 找出最不适合出现的余数
+function predictKillRemainderSmart() {
+    const analysis = deepAnalyzeHistory();
+    if (!analysis) return '3n0';
+    
+    const scores = calculateKillRemainderScore(analysis);
+    
+    let worstRemainder = '3n0';
+    let worstScore = Infinity;
+    for (const remainder of Object.keys(scores)) {
+        if (scores[remainder] < worstScore) {
+            worstScore = scores[remainder];
+            worstRemainder = remainder;
+        }
+    }
+    
+    return worstRemainder;
+}
+
+// 杀双余数预测 - 找出最不适合出现的两个余数
+function predictKillDoubleRemainderSmart() {
+    const analysis = deepAnalyzeHistory();
+    if (!analysis) return ['3n0', '3n1'];
+
+    const scores = calculateKillRemainderScore(analysis);
+
+    const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+    return sorted.slice(0, 2).map(item => item[0]);
+}
+
+// 分析定位规律
+function analyzePositionPatterns() {
+    if (history.length < 5) return null;
+
+    const recentHistory = history.slice(0, 50);
+    const analysis = {
+        first: { values: [], stats: {}, lastAppeared: {}, intervals: [] },
+        second: { values: [], stats: {}, lastAppeared: {}, intervals: [] },
+        third: { values: [], stats: {}, lastAppeared: {}, intervals: [] },
+        sum: { values: [], stats: {}, lastAppeared: {}, intervals: [] }
+    };
+
+    for (let i = 0; i < recentHistory.length; i++) {
+        const item = recentHistory[i];
+        const first = item.nums[0];
+        const second = item.nums[1];
+        const third = item.nums[2];
+        const sum = item.sum;
+
+        analysis.first.values.push(first);
+        analysis.second.values.push(second);
+        analysis.third.values.push(third);
+        analysis.sum.values.push(sum);
+
+        analysis.first.stats[first] = (analysis.first.stats[first] || 0) + 1;
+        analysis.second.stats[second] = (analysis.second.stats[second] || 0) + 1;
+        analysis.third.stats[third] = (analysis.third.stats[third] || 0) + 1;
+        analysis.sum.stats[sum] = (analysis.sum.stats[sum] || 0) + 1;
+    }
+
+    for (let pos = 0; pos < 3; pos++) {
+        const key = ['first', 'second', 'third'][pos];
+        const values = analysis[key].values;
+
+        for (let val = 0; val <= 9; val++) {
+            const idx = values.indexOf(val);
+            if (idx !== -1) {
+                analysis[key].lastAppeared[val] = idx;
+            }
+        }
+    }
+
+    for (let val = 0; val <= 27; val++) {
+        const idx = analysis.sum.values.indexOf(val);
+        if (idx !== -1) {
+            analysis.sum.lastAppeared[val] = idx;
+        }
+    }
+
+    return analysis;
+}
+
+// 计算定位预测
+function calculatePositionScore(analysis, posKey, value) {
+    let score = 0;
+    const total = analysis[posKey].values.length;
+
+    const freq = (analysis[posKey].stats[value] || 0) / total;
+    score += freq * 50;
+
+    const lastAppeared = analysis[posKey].lastAppeared[value];
+    if (lastAppeared === undefined) {
+        score += 20;
+    } else if (lastAppeared > 10) {
+        score += 15;
+    } else if (lastAppeared > 5) {
+        score += 8;
+    } else {
+        score -= 10;
+    }
+
+    const recent10 = analysis[posKey].values.slice(0, 10);
+    const recentCount = recent10.filter(v => v === value).length;
+    if (recentCount >= 3) {
+        score -= 15 * (recentCount - 2);
+    }
+
+    return score;
+}
+
+// 预测第一位
+function predictFirstPosition() {
+    const analysis = analyzePositionPatterns();
+    if (!analysis) return { value: 5, basis: '默认中间值' };
+
+    let bestValue = 0;
+    let bestScore = -Infinity;
+
+    for (let val = 0; val <= 9; val++) {
+        const score = calculatePositionScore(analysis, 'first', val);
+        if (score > bestScore) {
+            bestScore = score;
+            bestValue = val;
+        }
+    }
+
+    const freq = ((analysis.first.stats[bestValue] || 0) / analysis.first.values.length * 100).toFixed(1);
+    const lastAppeared = analysis.first.lastAppeared[bestValue];
+    const lastStr = lastAppeared !== undefined ? lastAppeared + '期前' : '未出现';
+    const basis = '频率' + freq + '%,遗漏' + lastStr;
+
+    return { value: bestValue, basis: basis };
+}
+
+// 预测第二位
+function predictSecondPosition() {
+    const analysis = analyzePositionPatterns();
+    if (!analysis) return { value: 5, basis: '默认中间值' };
+
+    let bestValue = 0;
+    let bestScore = -Infinity;
+
+    for (let val = 0; val <= 9; val++) {
+        const score = calculatePositionScore(analysis, 'second', val);
+        if (score > bestScore) {
+            bestScore = score;
+            bestValue = val;
+        }
+    }
+
+    const freq = ((analysis.second.stats[bestValue] || 0) / analysis.second.values.length * 100).toFixed(1);
+    const lastAppeared = analysis.second.lastAppeared[bestValue];
+    const lastStr = lastAppeared !== undefined ? lastAppeared + '期前' : '未出现';
+    const basis = '频率' + freq + '%,遗漏' + lastStr;
+
+    return { value: bestValue, basis: basis };
+}
+
+// 预测第三位
+function predictThirdPosition() {
+    const analysis = analyzePositionPatterns();
+    if (!analysis) return { value: 5, basis: '默认中间值' };
+
+    let bestValue = 0;
+    let bestScore = -Infinity;
+
+    for (let val = 0; val <= 9; val++) {
+        const score = calculatePositionScore(analysis, 'third', val);
+        if (score > bestScore) {
+            bestScore = score;
+            bestValue = val;
+        }
+    }
+
+    const freq = ((analysis.third.stats[bestValue] || 0) / analysis.third.values.length * 100).toFixed(1);
+    const lastAppeared = analysis.third.lastAppeared[bestValue];
+    const lastStr = lastAppeared !== undefined ? lastAppeared + '期前' : '未出现';
+    const basis = '频率' + freq + '%,遗漏' + lastStr;
+
+    return { value: bestValue, basis: basis };
+}
+
+// 预测和值
+function predictPositionSum() {
+    const analysis = analyzePositionPatterns();
+    if (!analysis) return { value: 14, basis: '默认中间值' };
+
+    const first = predictFirstPosition().value;
+    const second = predictSecondPosition().value;
+    const third = predictThirdPosition().value;
+    const predictedSum = first + second + third;
+
+    const freq = ((analysis.sum.stats[predictedSum] || 0) / analysis.sum.values.length * 100).toFixed(1);
+    const lastAppeared = analysis.sum.lastAppeared[predictedSum];
+    const lastStr = lastAppeared !== undefined ? lastAppeared + '期前' : '未出现';
+    const basis = '基于定位计算:' + first + '+' + second + '+' + third + '=' + predictedSum + ',频率' + freq + '%,遗漏' + lastStr;
+
+    return { value: predictedSum, basis: basis };
+}
+
+// 渲染分析面板
+function renderAnalysisPanel() {
+    const panel = document.getElementById('analysis-panel');
+    const analysis = deepAnalyzeHistory();
+    
+    if (!analysis) {
+        panel.innerHTML = '<p><strong>正在收集数据...</strong></p>';
+        return;
+    }
+    
+    const total = analysis.recentCombos.length;
+    
+    // 获取当前预测结果
+    const singlePrediction = predictSingleComboSmart();
+    const doublePrediction = predictDoubleComboSmart();
+    const killPrediction = predictKillComboSmart();
+    const killDoublePrediction = predictKillDoubleComboSmart();
+    const killRemainderPrediction = predictKillRemainderSmart();
+    const killDoubleRemainderPrediction = predictKillDoubleRemainderSmart();
+    
+    let html = '';
+    
+    html += '<div style="margin-bottom: 15px;">';
+    html += '<strong>📈 最近' + total + '期数据分析：</strong>';
+    html += '</div>';
+    
+    html += '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px;">';
+    
+    // 组合统计
+    html += '<div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px;">';
+    html += '<strong>组合统计：</strong><br>';
+    for (const [combo, count] of Object.entries(analysis.comboStats)) {
+        const percent = Math.round(count / total * 100);
+        html += combo + ': ' + count + '次 (' + percent + '%)<br>';
+    }
+    html += '</div>';
+    
+    // 余数统计
+    html += '<div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px;">';
+    html += '<strong>余数统计：</strong><br>';
+    for (const [remainder, count] of Object.entries(analysis.remainderStats)) {
+        const percent = Math.round(count / total * 100);
+        html += remainder + ': ' + count + '次 (' + percent + '%)<br>';
+    }
+    html += '</div>';
+    
+    html += '</div>';
+    
+    // 最近10期
+    html += '<div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; margin-bottom: 10px;">';
+    html += '<strong>最近10期走势：</strong><br>';
+    const recent10 = analysis.recentCombos.slice(0, 10);
+    html += recent10.map((c, i) => '<span style="background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 10px; margin: 2px; display: inline-block;">' + c + '</span>').join(' → ');
+    html += '</div>';
+    
+    // 预测依据
+    html += '<div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; margin-bottom: 10px;">';
+    html += '<strong>🎯 预测依据：</strong><br>';
+    html += '• 单组合预测: ' + singlePrediction + '<br>';
+    html += '• 双组合预测: ' + doublePrediction.join(' + ') + '<br>';
+    html += '• 杀组合预测: ' + killPrediction + '<br>';
+    html += '• 杀双组合预测: ' + killDoublePrediction.join(' + ') + '<br>';
+    html += '• 杀余数预测: ' + killRemainderPrediction + '<br>';
+    html += '• 杀双余数预测: ' + killDoubleRemainderPrediction.join(' + ');
+    html += '</div>';
+    
+    // 规律分析
+    html += '<div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px;">';
+    html += '<strong>🔍 规律分析：</strong><br>';
+    
+    // 分析最后一期
+    const lastCombo = analysis.recentCombos[0];
+    const lastConsecutive = getCurrentConsecutiveFromStart(analysis.recentCombos, lastCombo);
+    html += '• 最新一期: ' + lastCombo + (lastConsecutive >= 2 ? ' (连续' + lastConsecutive + '次)' : '') + '<br>';
+    
+    // 分析遗漏
+    for (const combo of ['大单', '大双', '小单', '小双']) {
+        const lastAppeared = getLastAppearedIndex(analysis.recentCombos, combo);
+        if (lastAppeared > 0) {
+            html += '• ' + combo + '遗漏: ' + lastAppeared + '期<br>';
+        }
+    }
+    
+    html += '</div>';
+    
+    panel.innerHTML = html;
+}
+
+// 处理预测逻辑 - 数据更新时自动调用
+function handlePredictionUpdate() {
+    if (!history.length) return;
+
+    const latest = history[0];
+    const currentExpect = parseInt(latest.expect);
+    
+    // 1. 验证所有待验证的预测
+    verifyPrediction(pendingSinglePredictions, singlePredictionHistory, 'single', getSingleActual, isSingleCorrect);
+    verifyPrediction(pendingDoublePredictions, doublePredictionHistory, 'double', getSingleActual, isDoubleCorrect);
+    verifyPrediction(pendingKillPredictions, killPredictionHistory, 'kill', getSingleActual, isKillCorrect);
+    verifyPrediction(pendingKillDoublePredictions, killDoublePredictionHistory, 'killDouble', getSingleActual, isKillDoubleCorrect);
+    verifyPrediction(pendingKillRemainderPredictions, killRemainderPredictionHistory, 'killRemainder', getRemainderActual, isKillCorrect);
+    verifyPrediction(pendingKillDoubleRemainderPredictions, killDoubleRemainderPredictionHistory, 'killDoubleRemainder', getRemainderActual, isKillDoubleCorrect);
+    verifyPositionPrediction();
+    
+    // 2. 生成新的预测 - 每次都重新计算，无论是否已存在
+    const nextExpect = currentExpect + 1;
+    
+    // 单组合 - 移除旧的预测，添加新的
+    const oldSingleIndex = pendingSinglePredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldSingleIndex !== -1) pendingSinglePredictions.splice(oldSingleIndex, 1);
+    const singlePrediction = predictSingleComboSmart();
+    pendingSinglePredictions.push({ expect: nextExpect, value: singlePrediction, type: 'single' });
+    savePredictionHistory('single');
+    document.getElementById('prediction-value').textContent = singlePrediction;
+    
+    // 双组合
+    const oldDoubleIndex = pendingDoublePredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldDoubleIndex !== -1) pendingDoublePredictions.splice(oldDoubleIndex, 1);
+    const doublePrediction = predictDoubleComboSmart();
+    pendingDoublePredictions.push({ expect: nextExpect, value: doublePrediction, type: 'double' });
+    savePredictionHistory('double');
+    document.getElementById('double-combo-value').textContent = doublePrediction.join(' + ');
+    
+    // 杀组合
+    const oldKillIndex = pendingKillPredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldKillIndex !== -1) pendingKillPredictions.splice(oldKillIndex, 1);
+    const killPrediction = predictKillComboSmart();
+    pendingKillPredictions.push({ expect: nextExpect, value: killPrediction, type: 'kill' });
+    savePredictionHistory('kill');
+    document.getElementById('kill-combo-value').textContent = killPrediction;
+    
+    // 杀双组合
+    const oldKillDoubleIndex = pendingKillDoublePredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldKillDoubleIndex !== -1) pendingKillDoublePredictions.splice(oldKillDoubleIndex, 1);
+    const killDoublePrediction = predictKillDoubleComboSmart();
+    pendingKillDoublePredictions.push({ expect: nextExpect, value: killDoublePrediction, type: 'killDouble' });
+    savePredictionHistory('killDouble');
+    document.getElementById('kill-double-combo-value').textContent = killDoublePrediction.join(' + ');
+    
+    // 杀余数
+    const oldKillRemainderIndex = pendingKillRemainderPredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldKillRemainderIndex !== -1) pendingKillRemainderPredictions.splice(oldKillRemainderIndex, 1);
+    const killRemainderPrediction = predictKillRemainderSmart();
+    pendingKillRemainderPredictions.push({ expect: nextExpect, value: killRemainderPrediction, type: 'killRemainder' });
+    savePredictionHistory('killRemainder');
+    document.getElementById('kill-remainder-value').textContent = killRemainderPrediction;
+    
+    // 杀双余数
+    const oldKillDoubleRemainderIndex = pendingKillDoubleRemainderPredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldKillDoubleRemainderIndex !== -1) pendingKillDoubleRemainderPredictions.splice(oldKillDoubleRemainderIndex, 1);
+    const killDoubleRemainderPrediction = predictKillDoubleRemainderSmart();
+    pendingKillDoubleRemainderPredictions.push({ expect: nextExpect, value: killDoubleRemainderPrediction, type: 'killDoubleRemainder' });
+    savePredictionHistory('killDoubleRemainder');
+    document.getElementById('kill-double-remainder-value').textContent = killDoubleRemainderPrediction.join(' + ');
+
+    // 定位预测
+    const oldPositionIndex = pendingPositionPredictions.findIndex(p => parseInt(p.expect) === nextExpect);
+    if (oldPositionIndex !== -1) pendingPositionPredictions.splice(oldPositionIndex, 1);
+    const firstPos = predictFirstPosition();
+    const secondPos = predictSecondPosition();
+    const thirdPos = predictThirdPosition();
+    const sumPos = predictPositionSum();
+    currentPositionPrediction = {
+        first: firstPos.value,
+        second: secondPos.value,
+        third: thirdPos.value,
+        sum: sumPos.value
+    };
+    pendingPositionPredictions.push({ expect: nextExpect, value: currentPositionPrediction, type: 'position' });
+    savePredictionHistory('position');
+    document.getElementById('first-pos-value').textContent = firstPos.value;
+    document.getElementById('first-pos-basis').textContent = firstPos.basis;
+    document.getElementById('second-pos-value').textContent = secondPos.value;
+    document.getElementById('second-pos-basis').textContent = secondPos.basis;
+    document.getElementById('third-pos-value').textContent = thirdPos.value;
+    document.getElementById('third-pos-basis').textContent = thirdPos.basis;
+    document.getElementById('pos-sum-value').textContent = sumPos.value;
+    document.getElementById('pos-sum-basis').textContent = sumPos.basis;
+
+    // 3. 更新状态显示
+    const statusElSingle = document.getElementById('prediction-result');
+    statusElSingle.textContent = '等待开奖结果...';
+    statusElSingle.className = 'status-pending';
+    
+    const statusElDouble = document.getElementById('double-combo-result');
+    statusElDouble.textContent = '等待开奖结果...';
+    statusElDouble.className = 'status-pending';
+    
+    const statusElKill = document.getElementById('kill-combo-result');
+    statusElKill.textContent = '等待开奖结果...';
+    statusElKill.className = 'status-pending';
+    
+    const statusElKillDouble = document.getElementById('kill-double-combo-result');
+    statusElKillDouble.textContent = '等待开奖结果...';
+    statusElKillDouble.className = 'status-pending';
+    
+    const statusElKillRemainder = document.getElementById('kill-remainder-result');
+    statusElKillRemainder.textContent = '等待开奖结果...';
+    statusElKillRemainder.className = 'status-pending';
+    
+    const statusElKillDoubleRemainder = document.getElementById('kill-double-remainder-result');
+    statusElKillDoubleRemainder.textContent = '等待开奖结果...';
+    statusElKillDoubleRemainder.className = 'status-pending';
+
+    const statusElPosition = document.getElementById('position-prediction-result');
+    statusElPosition.textContent = '等待开奖结果...';
+    statusElPosition.className = 'status-pending';
+
+    // 4. 渲染所有历史记录和准确率
+    renderSinglePredictionHistory();
+    renderSingleAccuracy();
+    renderDoublePredictionHistory();
+    renderDoubleAccuracy();
+    renderKillPredictionHistory();
+    renderKillAccuracy();
+    renderKillDoublePredictionHistory();
+    renderKillDoubleAccuracy();
+    renderKillRemainderPredictionHistory();
+    renderKillRemainderAccuracy();
+    renderKillDoubleRemainderPredictionHistory();
+    renderKillDoubleRemainderAccuracy();
+    renderPositionPredictionHistory();
+    renderPositionAccuracy();
+
+    // 5. 渲染分析面板
+    renderAnalysisPanel();
+}
+
+// 多API竞速
+async function fetchDataFastest() {
+    if (isRequesting) return;
+    isRequesting = true;
+
+    const apiList = [
+        {
+            url: 'https://pc28.help/api/kj.json?nbr=100',
+            parser: (json) => {
+                if (!json.data || !json.data.length) return [];
+                const countdownStr = json.countdown || '';
+                return json.data.map(item => {
+                    const nums = item.number.split('+').map(Number);
+                    const opentimeStr = (item.date || '') + ' ' + (item.time || '');
+                    const opentime = new Date(opentimeStr).getTime();
+                    return {
+                        expect: String(item.nbr),
+                        nums,
+                        sum: parseInt(item.num, 10),
+                        type: item.combination || getTypeFromSum(parseInt(item.num, 10)),
+                        opentime: isNaN(opentime) ? Date.now() : opentime,
+                        countdown: countdownStr
+                    };
+                });
+            }
+        },
+        {
+            url: 'https://super.pc28998.com/history/JND28',
+            parser: (json) => {
+                if (json.code !== 1 || !json.data) return [];
+                return json.data.map(item => ({
+                    expect: String(item.expect),
+                    nums: item.opencode.split(',').map(Number),
+                    sum: item.opencode.split(',').map(Number).reduce((a, b) => a + b, 0),
+                    type: getTypeFromSum(item.opencode.split(',').map(Number).reduce((a, b) => a + b, 0)),
+                    opentime: item.opentime
+                }));
+            }
+        },
+        {
+            url: 'https://api.kj28.top/api',
+            parser: (json) => {
+                if (!json.data || !json.data.length) return [];
+                return json.data.map(item => {
+                    const nums = item.opennum.split('+').map(Number);
+                    const sum = parseInt(item.sum, 10);
+                    return {
+                        expect: String(item.qihao),
+                        nums,
+                        sum,
+                        type: getTypeFromSum(sum),
+                        opentime: item.opentime || item.opentimestamp
+                    };
+                });
+            }
+        }
+    ];
+
+    const requests = apiList.map(async (api) => {
+        try {
+            const resp = await fetch(api.url, { signal: AbortSignal.timeout(3000) });
+            if (!resp.ok) throw new Error('bad');
+            const json = await resp.json();
+            const parsed = api.parser(json);
+            if (parsed && parsed.length > 0) return parsed;
+        } catch (e) {}
+        return null;
+    });
+
+    const results = await Promise.all(requests);
+    let winningData = null;
+    for (const data of results) {
+        if (data && data.length > 0) {
+            winningData = data;
+            break;
+        }
+    }
+
+    if (!winningData) {
+        try {
+            const proxyResp = await fetch(
+                'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent('https://super.pc28998.com/history/JND28'),
+                { signal: AbortSignal.timeout(5000) }
+            );
+            if (proxyResp.ok) {
+                const json = await proxyResp.json();
+                if (json.code === 1 && json.data) {
+                    winningData = json.data.map(item => ({
+                        expect: String(item.expect),
+                        nums: item.opencode.split(',').map(Number),
+                        sum: item.opencode.split(',').map(Number).reduce((a, b) => a + b, 0),
+                        type: getTypeFromSum(item.opencode.split(',').map(Number).reduce((a, b) => a + b, 0)),
+                        opentime: item.opentime
+                    }));
+                }
+            }
+        } catch (e) {}
+    }
+
+    if (winningData && winningData.length > 0) {
+        const hasCountdown = winningData.length > 0 && winningData[0].countdown;
+
+        history = winningData
+            .map(item => ({
+                expect: item.expect,
+                nums: item.nums,
+                sum: item.sum,
+                type: item.type || getTypeFromSum(item.sum),
+                opentime: robustParseOpentime(item.opentime)
+            }))
+            .filter(item => item.sum >= 0 && item.sum <= 27)
+            .sort((a, b) => parseInt(b.expect) - parseInt(a.expect));
+
+        if (hasCountdown && winningData[0].countdown) {
+            const parts = winningData[0].countdown.split(':');
+            if (parts.length === 2) {
+                const minutes = parseInt(parts[0]) || 0;
+                const seconds = parseInt(parts[1]) || 0;
+                const totalSeconds = minutes * 60 + seconds;
+                latestDrawTime = Date.now() - (DRAW_PERIOD - totalSeconds) * 1000;
+            }
+        } else if (!latestDrawTime) {
+            latestDrawTime = Date.now();
+        }
+
+        renderUI();
+        handlePredictionUpdate();
+        startCountdownTimer();
+    }
+
+    isRequesting = false;
+}
+
+// 倒计时相关
+let countdownInterval = null;
+let lastKnownExpect = null;
+
+function updateCountdown() {
+    if (!latestDrawTime) return;
+
+    const elapsed = (Date.now() - latestDrawTime) / 1000;
+    let remaining = DRAW_PERIOD - elapsed;
+
+    if (remaining <= 0) {
+        document.getElementById('countdown').textContent = '正在更新...';
+        document.getElementById('countdown').classList.add('updating');
+        return;
+    }
+
+    document.getElementById('countdown').classList.remove('updating');
+    const minutes = Math.floor(remaining / 60);
+    const seconds = Math.floor(remaining % 60);
+    document.getElementById('countdown').textContent =
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function startCountdownTimer() {
+    if (countdownInterval) clearInterval(countdownInterval);
+    countdownInterval = setInterval(updateCountdown, 1000);
+    updateCountdown();
+}
+
+// 渲染
+function renderUI() {
+    if (!history.length) return;
+    const latest = history[0];
+
+    if (lastKnownExpect !== latest.expect) {
+        lastKnownExpect = latest.expect;
+        if (latestDrawTime) {
+            startCountdownTimer();
+        }
+    }
+
+    // 最新一期
+    const ballsHtml = latest.nums.map(n => `<div class="ball">${n}</div>`).join('');
+    document.getElementById('latest-balls').innerHTML = ballsHtml;
+    document.getElementById('latest-expect').textContent = `期号 ${latest.expect}`;
+
+    const typeObj = typeof latest.type === 'string' ? getTypeFromSum(latest.sum) : latest.type;
+    const typeClass = getTypeClass({ type: latest.type, sum: latest.sum });
+    document.getElementById('latest-sum').innerHTML = `和值 <strong>${latest.sum}</strong>`;
+    document.getElementById('latest-type').innerHTML = `<span class="sum-tag ${typeClass}">${typeObj.text || latest.type}</span>`;
+
+    // 历史记录
+    let html = '';
+    history.slice(0, 30).forEach(d => {
+        const historyType = typeof d.type === 'string' ? d.type : getTypeFromSum(d.sum).text;
+        const historyTypeClass = getTypeClass(d);
+        const numsHtml = d.nums.map(n => `<div class="ball">${n}</div>`).join('');
+        html += `
+            <div class="history-item">
+                <span class="expect">${d.expect}</span>
+                <span class="nums">${numsHtml}</span>
+                <span class="sum">${d.sum}</span>
+                <span class="type ${historyTypeClass}">${historyType}</span>
+            </div>
+        `;
+    });
+    document.getElementById('history-list').innerHTML = html;
+}
+
+// 启动
+function init() {
+    loadPredictionHistory();
+    renderSinglePredictionHistory();
+    renderSingleAccuracy();
+    renderDoublePredictionHistory();
+    renderDoubleAccuracy();
+    renderKillPredictionHistory();
+    renderKillAccuracy();
+    renderKillDoublePredictionHistory();
+    renderKillDoubleAccuracy();
+    renderKillRemainderPredictionHistory();
+    renderKillRemainderAccuracy();
+    renderKillDoubleRemainderPredictionHistory();
+    renderKillDoubleRemainderAccuracy();
+    renderPositionPredictionHistory();
+    renderPositionAccuracy();
+    fetchDataFastest();
+    setInterval(() => {
+        if (!isRequesting) fetchDataFastest();
+    }, 10000);
+}
+
+init();
+</script>
+
+</body>
+</html>
